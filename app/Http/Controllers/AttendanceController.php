@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 use App\Models\Attendance;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use App\Kelas\Piranti;
 
 class AttendanceController extends Controller {
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
+    public function index() {
         $status = 200;
         $results = Attendance::all();
         if (count($results) == 0) $status = 404;
@@ -34,8 +35,9 @@ class AttendanceController extends Controller {
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
+        $pesan = "Sukses insert data attendance";
+        $pesan2 = "";
         $sesuatu = new Attendance();
         $sesuatu->empid = $request->empid;
         $sesuatu->attdate = $request->attdate;
@@ -51,7 +53,15 @@ class AttendanceController extends Controller {
         $sesuatu->markas = $request->markas;
         $sesuatu->suhu = $request->suhu;
         if ($sesuatu->save()){
-            $pesan = "Sukses insert data attendance";
+            // --- api ke server yg terhubung sql server ---
+            $response = Http::post("http://10.10.0.3/api/hadir", [
+                "NoPegawai" => $request->empid,
+                "Tgl_Masuk" => $request->attdate,
+                "Jam_Masuk" => $request->actualin,
+            ]);
+            $statusCode = $response->status();
+            $data = $response->json();
+            $pesan2 = "($statusCode) - ".$data['message'];
         }
         else {
             $pesan = "Gagal insert data attendance";
@@ -60,15 +70,15 @@ class AttendanceController extends Controller {
         // --- response ---
         return response() -> json([
             'id' => $sesuatu->id,
-            'pesan' => $pesan
+            'pesan' => $pesan,
+            'pesan2' => $pesan2,
         ], 201)->header('Access-Control-Allow-Origin', '*')->header('Content-Type', 'application/json');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
+    public function show(string $id) {
         $status = 200;
         $result = Attendance::where("id", "=", $id)->first();
         if ($result == null) $status = 404;
@@ -161,13 +171,18 @@ class AttendanceController extends Controller {
         $kueri = DB::table("attendance as a")
             ->leftJoin("emp as e", "a.empid", "=", "e.empid")
             ->select('a.empid', 'e.empname', 'e.atasan1', 'a.attdate', 'a.actualin', 'a.actualout',
-                'a.late', 'a.early', 'a.ottotal', 'a.latitude', 'a.longitude', 'a.markas', 'a.suhu')
-            ->where(function ($q) use ($request) {
+                'a.late', 'a.early', 'a.ottotal', 'a.latitude', 'a.longitude', 'a.markas', 'a.suhu');
+        if ($request->bawahan == "1") {
+            $kueri = $kueri->where(function ($q) use ($request) {
                 $q->where('a.empid', $request->empId)
                     ->orWhere('e.atasan1', $request->empId);
-            })
-            ->whereBetween('a.attdate', [$tglAwal, $tglAkhir]);
-        //dd($kueri->toRawSql());
+            });
+        }
+        else {
+            $kueri = $kueri->where('a.empid', '=', $request->empId);
+        }
+        $kueri = $kueri->whereBetween('a.attdate', [$tglAwal, $tglAkhir]);
+        //dd($this->rawSql($kueri));
         try {
             $results = $kueri->get();
             if ($results->isEmpty()) {
@@ -190,4 +205,12 @@ class AttendanceController extends Controller {
         return response()->json($results, $status)
             ->header('Access-Control-Allow-Origin', '*');
     }                   // --- end of function list ---
+
+    private function rawSql($kueri): String {
+        $sql = vsprintf(
+            str_replace('?', "'%s'", $kueri->toSql()),
+            $kueri->getBindings()
+        );
+        return $sql;
+    }
 }

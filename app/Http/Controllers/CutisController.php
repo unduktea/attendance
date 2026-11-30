@@ -7,13 +7,11 @@ use App\Models\Cutis;
 use Illuminate\Support\Facades\DB;
 use App\Kelas\Piranti;
 
-class CutisController extends Controller
-{
+class CutisController extends Controller {
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
+    public function index() {
         $status = 200;
         $results = Cutis::all();
         if (count($results) == 0) $status = 404;
@@ -26,16 +24,14 @@ class CutisController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
+    public function create() {
         //
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
         $sesuatu = new Cutis();
         $sesuatu->empid = $request->empid;
         $sesuatu->tgl_mulai = $request->tgl_mulai;
@@ -65,8 +61,7 @@ class CutisController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
+    public function show(string $id) {
         $status = 200;
         $result = Cutis::where("id", "=", $id)->first();
         if ($result == null) $status = 404;

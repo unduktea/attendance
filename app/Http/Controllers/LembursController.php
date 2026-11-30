@@ -13,8 +13,7 @@ class LembursController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
+    public function index() {
         $status = 200;
         $results = Lemburs::all();
         if (count($results) == 0) $status = 404;
@@ -35,8 +34,7 @@ class LembursController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
         $sesuatu = new Lemburs();
         $sesuatu->empid = $request->empid;
         $sesuatu->tanggal = $request->tanggal;
@@ -65,8 +63,7 @@ class LembursController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
+    public function show(string $id) {
         $status = 200;
         $result = Lemburs::where("id", "=", $id)->first();
         if ($result == null) $status = 404;
@@ -80,16 +77,14 @@ class LembursController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
-    {
+    public function edit(string $id) {
         //
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
-    {
+    public function update(Request $request, string $id) {
         $status = 200;
         $sesuatu = Lemburs::find($id);
         // --- ada recordnya ---
@@ -127,8 +122,7 @@ class LembursController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
+    public function destroy(string $id) {
         $status = 200;
         $pesan = "kosong";
         $sesuatu = Lemburs::find($id);
@@ -166,6 +160,11 @@ class LembursController extends Controller
         unset($results);
         return response($json, $status)->header('Access-Control-Allow-Origin', '*')
             ->header('Content-Type', 'application/json');
+    }
+
+    // --- route: lembur/{empid}/{tanggal}/{status} ---
+    public function unik(String $empid, String $tanggal, String $status) {
+        // --- masih kosong ---
     }
 
 }

@@ -17,4 +17,8 @@ class Emp extends Model {
     protected $primaryKey = 'empid';
     protected $keyType = 'string';
     public $incrementing = false;
+
+    public function penghasilanPotongan() {
+        return $this->hasMany(PenghasilanDanPotongan::class, 'no_pegawai', 'empid');
+    }
 }
